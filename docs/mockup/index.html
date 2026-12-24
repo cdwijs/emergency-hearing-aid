@@ -1,0 +1,209 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emergency Hearing Aid – UI mockup</title>
+<style>
+  :root {
+    --bg: #e9ebef; --phone: #121416; --surface: #1b1e21; --surface2: #24282c;
+    --text: #e6e8ea; --muted: #9aa1a8; --accent: #7cc4ff; --accent-dim: #2a4a63;
+    --ok: #6fd08c; --warn: #ffb74d; --danger: #ff6b6b; --line: #33383d;
+  }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0b0c0d; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); font-family: system-ui, "Roboto", sans-serif; color: var(--text); }
+  header { max-width: 1280px; margin: 0 auto; padding: 32px 16px 8px; color: #222; }
+  @media (prefers-color-scheme: dark) { header { color: var(--text); } }
+  header h1 { margin: 0 0 4px; font-size: 22px; }
+  header p { margin: 0; opacity: .7; font-size: 14px; }
+  .row { display: flex; flex-wrap: wrap; gap: 32px; justify-content: center; padding: 24px 16px 48px; }
+  .screen { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .screen > span { font-size: 13px; color: #555; }
+  @media (prefers-color-scheme: dark) { .screen > span { color: var(--muted); } }
+  .phone { width: 360px; height: 760px; max-width: calc(100vw - 32px); background: var(--phone); border-radius: 36px;
+           border: 10px solid #000; overflow: hidden; display: flex; flex-direction: column; }
+  .status { height: 28px; display: flex; justify-content: space-between; padding: 6px 18px 0; font-size: 12px; color: var(--muted); }
+  .appbar { padding: 8px 18px 12px; display: flex; align-items: center; justify-content: space-between; }
+  .appbar h2 { margin: 0; font-size: 20px; font-weight: 500; }
+  .content { flex: 1; padding: 0 16px; display: flex; flex-direction: column; gap: 14px; overflow: hidden; }
+  .card { background: var(--surface); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; background: var(--surface2); font-size: 13px; }
+  .chip.warn { background: #3d2f17; color: var(--warn); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+  .big { align-self: center; width: 168px; height: 168px; border-radius: 50%; border: none; background: var(--accent);
+         color: #06243a; font-size: 22px; font-weight: 600; display: flex; flex-direction: column; align-items: center;
+         justify-content: center; gap: 4px; box-shadow: 0 0 0 10px var(--accent-dim); margin: 6px 0; cursor: pointer; }
+  .big small { font-size: 12px; font-weight: 500; opacity: .8; }
+  .big.off { background: var(--surface2); color: var(--text); box-shadow: 0 0 0 10px #1f2326; }
+  .slider { display: flex; flex-direction: column; gap: 6px; }
+  .slider .top { display: flex; justify-content: space-between; font-size: 14px; }
+  .slider .top b { font-variant-numeric: tabular-nums; font-weight: 500; color: var(--accent); }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .meter { height: 10px; border-radius: 5px; background: var(--surface2); overflow: hidden; position: relative; }
+  .meter i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, var(--ok) 0 70%, var(--warn) 70% 88%, var(--danger) 88%); }
+  .meters { display: grid; grid-template-columns: 34px 1fr 52px; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
+  .meters span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  .gr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; height: 92px; align-items: end; }
+  .gr div { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; font-size: 11px; color: var(--muted); }
+  .gr .bar { flex: 1; width: 22px; background: var(--surface2); border-radius: 4px; position: relative; overflow: hidden; }
+  .gr .bar i { position: absolute; inset: 0 0 auto 0; background: var(--warn); }
+  nav { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--surface); padding: 10px 0 14px; }
+  nav a { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; color: var(--muted); text-decoration: none; }
+  nav a.on { color: var(--accent); }
+  nav svg { width: 22px; height: 22px; }
+  .plot { width: 100%; height: 150px; background: var(--surface2); border-radius: 10px; }
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; font-size: 12px; }
+  .seg span { padding: 8px 4px; text-align: center; }
+  .seg span.on { background: var(--accent-dim); color: var(--accent); }
+  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .tabs span { text-align: center; padding: 8px 0; border-radius: 10px; background: var(--surface2); font-size: 12px; }
+  .tabs span.on { background: var(--accent-dim); color: var(--accent); }
+  .note { font-size: 11px; color: var(--muted); line-height: 1.4; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Emergency Hearing Aid — UI mockup</h1>
+  <p>Mic → band filter → amplifier → 4-band limiter → headphones. Dark Material 3 style, 360 dp phone width.</p>
+</header>
+
+<div class="row">
+
+  <!-- ================= LISTEN ================= -->
+  <section class="screen">
+    <div class="phone">
+      <div class="status"><span>12:30</span><span>🎧 82%</span></div>
+      <div class="appbar"><h2>Listen</h2><span class="chip"><span class="dot"></span>Running</span></div>
+      <div class="content">
+        <div style="display:flex; gap:8px; flex-wrap:wrap">
+          <span class="chip">USB-C headset · ~24 ms</span>
+          <span class="chip warn" title="Shown only when output is Bluetooth A2DP">⚠ Bluetooth adds ~200 ms</span>
+        </div>
+        <button class="big" id="toggle">STOP<small>tap to mute</small></button>
+        <div class="card">
+          <div class="slider">
+            <div class="top"><span>Gain</span><b id="gainv">+24 dB</b></div>
+            <input type="range" min="0" max="40" value="24" id="gain">
+          </div>
+          <div class="meters">
+            <span>IN</span><div class="meter"><i style="width:38%"></i></div><span>−31 dB</span>
+            <span>OUT</span><div class="meter"><i style="width:74%"></i></div><span>−8 dB</span>
+          </div>
+        </div>
+        <div class="card">
+          <span class="label">Gain reduction per band</span>
+          <div class="gr">
+            <div><div class="bar"><i style="height:55%"></i></div>&lt;500</div>
+            <div><div class="bar"><i style="height:10%"></i></div>1.5k</div>
+            <div><div class="bar"><i style="height:22%"></i></div>4k</div>
+            <div><div class="bar"><i style="height:4%"></i></div>&gt;4k</div>
+          </div>
+        </div>
+        <p class="note">Not a medical device. Output is limited to the ceiling set under Limiter.</p>
+      </div>
+      <nav>
+        <a class="on" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="2" y="14" width="5" height="7" rx="2"/><rect x="17" y="14" width="5" height="7" rx="2"/></svg>Listen</a>
+        <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 18c4 0 4-12 10-12s6 12 10 12"/></svg>Filter</a>
+        <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-8M22 20v-4"/></svg>Limiter</a>
+      </nav>
+    </div>
+    <span>1 · Listen</span>
+  </section>
+
+  <!-- ================= FILTER ================= -->
+  <section class="screen">
+    <div class="phone">
+      <div class="status"><span>12:31</span><span>🎧 82%</span></div>
+      <div class="appbar"><h2>Band filter</h2><span class="chip">200 Hz – 6 kHz</span></div>
+      <div class="content">
+        <div class="card">
+          <span class="label">Response (filter + gain)</span>
+          <svg class="plot" viewBox="0 0 320 150" preserveAspectRatio="none">
+            <g stroke="#33383d" stroke-width="1">
+              <line x1="0" y1="30" x2="320" y2="30"/><line x1="0" y1="75" x2="320" y2="75"/><line x1="0" y1="120" x2="320" y2="120"/>
+              <line x1="32" y1="0" x2="32" y2="150"/><line x1="128" y1="0" x2="128" y2="150"/><line x1="224" y1="0" x2="224" y2="150"/>
+            </g>
+            <path d="M0 150 C 40 148, 60 60, 80 34 S 110 30, 160 30 S 230 30, 256 34 C 270 50, 285 120, 300 150"
+                  fill="rgba(124,196,255,.15)" stroke="#7cc4ff" stroke-width="2"/>
+            <g fill="#9aa1a8" font-size="9" font-family="system-ui">
+              <text x="34" y="146">100</text><text x="130" y="146">1k</text><text x="226" y="146">10k</text>
+              <text x="2" y="27">+24</text><text x="2" y="72">0</text>
+            </g>
+            <line x1="80" y1="0" x2="80" y2="150" stroke="#7cc4ff" stroke-dasharray="3 3"/>
+            <line x1="256" y1="0" x2="256" y2="150" stroke="#7cc4ff" stroke-dasharray="3 3"/>
+          </svg>
+        </div>
+        <div class="card">
+          <div class="slider">
+            <div class="top"><span>High-pass (cut below)</span><b>200 Hz</b></div>
+            <input type="range" min="0" max="100" value="45">
+          </div>
+          <div class="slider">
+            <div class="top"><span>Low-pass (cut above)</span><b>6.0 kHz</b></div>
+            <input type="range" min="0" max="100" value="62">
+          </div>
+          <span class="note">4th-order Butterworth (24 dB/oct) each.</span>
+        </div>
+        <div class="card">
+          <span class="label">Microphone source</span>
+          <div class="seg"><span class="on">Unprocessed</span><span>Voice recog.</span><span>Default</span></div>
+          <span class="note">"Unprocessed" bypasses the OEM's automatic gain control and noise suppression if the device supports it.</span>
+        </div>
+      </div>
+      <nav>
+        <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="2" y="14" width="5" height="7" rx="2"/><rect x="17" y="14" width="5" height="7" rx="2"/></svg>Listen</a>
+        <a class="on" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 18c4 0 4-12 10-12s6 12 10 12"/></svg>Filter</a>
+        <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-8M22 20v-4"/></svg>Limiter</a>
+      </nav>
+    </div>
+    <span>2 · Filter</span>
+  </section>
+
+  <!-- ================= LIMITER ================= -->
+  <section class="screen">
+    <div class="phone">
+      <div class="status"><span>12:32</span><span>🎧 82%</span></div>
+      <div class="appbar"><h2>Limiter</h2><span class="chip">4 bands</span></div>
+      <div class="content">
+        <div class="card">
+          <span class="label">Crossovers</span>
+          <div class="slider"><div class="top"><span>Low | Low-mid</span><b>500 Hz</b></div><input type="range" value="30"></div>
+          <div class="slider"><div class="top"><span>Low-mid | High-mid</span><b>1.5 kHz</b></div><input type="range" value="50"></div>
+          <div class="slider"><div class="top"><span>High-mid | High</span><b>4.0 kHz</b></div><input type="range" value="70"></div>
+        </div>
+        <div class="card">
+          <div class="tabs"><span>Band 1</span><span class="on">Band 2</span><span>Band 3</span><span>Band 4</span></div>
+          <div class="slider"><div class="top"><span>Threshold</span><b>−12 dBFS</b></div><input type="range" value="60"></div>
+          <div class="slider"><div class="top"><span>Attack</span><b>1.0 ms</b></div><input type="range" value="10"></div>
+          <div class="slider"><div class="top"><span>Release</span><b>80 ms</b></div><input type="range" value="35"></div>
+        </div>
+        <div class="card">
+          <div class="slider"><div class="top"><span>Output ceiling</span><b>−3 dBFS</b></div><input type="range" value="85"></div>
+          <span class="note">Brick-wall after the bands. Cannot exceed −1 dBFS.</span>
+        </div>
+      </div>
+      <nav>
+        <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="2" y="14" width="5" height="7" rx="2"/><rect x="17" y="14" width="5" height="7" rx="2"/></svg>Listen</a>
+        <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 18c4 0 4-12 10-12s6 12 10 12"/></svg>Filter</a>
+        <a class="on" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-8M22 20v-4"/></svg>Limiter</a>
+      </nav>
+    </div>
+    <span>3 · Limiter</span>
+  </section>
+
+</div>
+
+<script>
+  const g = document.getElementById('gain'), gv = document.getElementById('gainv');
+  g.addEventListener('input', () => gv.textContent = '+' + g.value + ' dB');
+  const t = document.getElementById('toggle');
+  t.addEventListener('click', () => {
+    const off = t.classList.toggle('off');
+    t.innerHTML = off ? 'START<small>headset required</small>' : 'STOP<small>tap to mute</small>';
+  });
+</script>
+</body>
+</html>

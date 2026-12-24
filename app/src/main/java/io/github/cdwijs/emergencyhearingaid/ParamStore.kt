@@ -46,4 +46,8 @@ class ParamStore(context: Context) {
         MicSource.entries.firstOrNull { it.name == prefs.getString("mic", null) } ?: MicSource.UNPROCESSED
 
     fun save(source: MicSource) = prefs.edit { putString("mic", source.name) }
+
+    var batteryHintDismissed: Boolean
+        get() = prefs.getBoolean("battery_hint_dismissed", false)
+        set(value) = prefs.edit { putBoolean("battery_hint_dismissed", value) }
 }

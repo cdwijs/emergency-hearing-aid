@@ -36,4 +36,8 @@
     <string name="notification_channel">Amplifier running</string>
     <string name="notification_title">Amplifying microphone</string>
     <string name="notification_text">Tap to adjust. Unplugging the headphones stops it.</string>
+    <string name="battery_title">Keep running when locked</string>
+    <string name="battery_text">Battery optimization is on for this app. Some phones then stop it a few minutes after the screen locks.</string>
+    <string name="battery_allow">Allow</string>
+    <string name="battery_dismiss">Not now</string>
 </resources>

@@ -145,6 +145,8 @@ fun ListenScreen(params: DspParams, status: EngineStatus, onParams: (DspParams) 
             }
         }
 
+        BatteryHint()
+
         Text(
             stringResource(R.string.disclaimer),
             style = MaterialTheme.typography.bodySmall,

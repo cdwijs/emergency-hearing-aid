@@ -58,6 +58,12 @@ object HearingAid {
         store.save(source)
     }
 
+    var batteryHintDismissed: Boolean
+        get() = store.batteryHintDismissed
+        set(value) {
+            store.batteryHintDismissed = value
+        }
+
     internal fun setStatus(status: EngineStatus) {
         _status.value = status
     }

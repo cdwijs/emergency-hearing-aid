@@ -1,0 +1,27 @@
+# Draft for https://gitlab.com/fdroid/fdroiddata -> metadata/io.github.cdwijs.emergencyhearingaid.yml
+# Description, summary, icon and changelogs are read from fastlane/ in this repository.
+Categories:
+  - Multimedia
+License: GPL-3.0-or-later
+AuthorName: cdwijs
+SourceCode: https://github.com/cdwijs/emergeny-hearing-aid
+IssueTracker: https://github.com/cdwijs/emergeny-hearing-aid/issues
+Changelog: https://github.com/cdwijs/emergeny-hearing-aid/tree/main/fastlane/metadata/android/en-US/changelogs
+
+AutoName: Emergency Hearing Aid
+
+RepoType: git
+Repo: https://github.com/cdwijs/emergeny-hearing-aid.git
+
+Builds:
+  - versionName: 1.0.0
+    versionCode: 1
+    commit: v1.0.0
+    subdir: app
+    gradle:
+      - yes
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 1.0.0
+CurrentVersionCode: 1

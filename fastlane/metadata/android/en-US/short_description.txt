@@ -1,0 +1,1 @@
+Turns phone + earbuds into a sound amplifier with band filter and limiter

@@ -1,0 +1,21 @@
+<p>Emergency Hearing Aid amplifies the sound picked up by your phone's microphone and plays it on your headphones in real time. It is meant for situations where you need a hearing aid but don't have yours: it broke, the battery ran out, or you are waiting for one.</p>
+
+<p><b>This is not a medical device.</b> Have your hearing checked by a professional.</p>
+
+<p>Signal chain, all parameters adjustable:</p>
+<ul>
+<li><b>Band filter</b>: 4th-order Butterworth high-pass (50–1000 Hz) and low-pass (2–12 kHz). There is no point amplifying frequencies you cannot hear: they only add noise and feedback.</li>
+<li><b>Amplifier</b>: 0 to +40 dB, with a smooth fade-in on start.</li>
+<li><b>4-band limiter</b>: Linkwitz-Riley crossovers with adjustable frequencies, and a threshold, attack and release per band. A loud low rumble does not pull down speech.</li>
+<li><b>Output ceiling</b>: brick-wall limiter that can never be set above −1 dBFS.</li>
+</ul>
+
+<p>Safety:</p>
+<ul>
+<li>Only plays on headphones (wired, USB-C or Bluetooth), never on the loudspeaker.</li>
+<li>Stops immediately when the headphones are unplugged or disconnected.</li>
+</ul>
+
+<p>Latency: wired and USB-C headphones give the lowest delay (typically 15–45 ms). Classic Bluetooth adds 100–250 ms, which is noticeable when lip-reading; the app warns when it is used.</p>
+
+<p>No internet permission, no ads, no tracking.</p>

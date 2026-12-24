@@ -114,7 +114,7 @@ flowchart TB
 
 Mockup: `docs/mockup/index.html` (open it locally in a browser; it covers the Listen, Filter and Limiter screens). Summary:
 
-- **Listen:** large Start/Stop button, master gain slider, input and output meters, 4 gain-reduction bars, output device chip with a latency warning for Bluetooth.
+- **Listen:** large Start/Stop button, master gain slider, input and output meters, 4 gain-reduction bars, a short mic → headphones summary.
 - **Filter:** live frequency-response plot, sliders for HPF and LPF, "Mic source" selector (`UNPROCESSED` / `VOICE_RECOGNITION` / `MIC`).
 - **Limiter:** crossover frequencies, per-band threshold, attack and release, output ceiling.
 - **Setup:** choose the microphone and the headphones, plus the mic source (moved here from Filter). See 3.1.
@@ -128,13 +128,31 @@ mouth, not near the people they want to hear. So the input is always chosen expl
 
 | | Automatic (default) | Manual choice |
 |---|---|---|
-| **Microphone** | Phone's built-in mic (never a headset mic) | Built-in mics (bottom/back), USB device/headset, wired headset mic. Bluetooth mics are excluded: they need SCO call mode, which also drops the output to 16 kHz mono. |
+| **Microphone** | Phone's built-in mic (never a headset mic) | Every input except non-mic sources (telephony, tuners, remote submix): built-in mics (bottom/back), USB, wired headset, line-in, **Bluetooth** (see 3.2). |
 | **Output** | Wired/USB headset first, then Bluetooth | Same, plus generic USB audio (hub/DAC), with a warning that it could be a speaker. Never the built-in speaker or earpiece. |
 
+- Bluetooth headphones connected for media only (no microphone exposed) are listed as unavailable, with an explanation.
 - The selection is stored as `type|productName|address`, because `AudioDeviceInfo.id` changes on every reconnect. Matching tries the exact key first, then type + name (USB addresses change with the port).
 - **Selected device missing at start:** the input falls back to the phone mic and the output falls back to automatic. The Listen screen shows an amber warning.
 - **While running:** if the selected device reconnects, the engine switches back to it. Changing a selection restarts the engine (about 100 ms gap).
-- The Listen screen shows the devices Android *actually* routed to (`routedDevice`), since a preferred device is only a hint.
+- The Setup screen has an "In use" card. While running, it shows the devices Android *actually* routed to (`routedDevice`; a preferred device is only a hint), plus latency, sample rate and all warnings (Bluetooth delay, fallbacks). While stopped, it shows what will be used.
+- The Listen screen only shows a short summary (`🎤 USB audio → 🎧 Wired · 24 ms`). It turns amber with ⚠ when Setup has a warning, and tapping it opens Setup.
+
+### 3.2 Bluetooth microphones
+
+Android only exposes a Bluetooth microphone in call mode: classic BT through HFP/SCO, LE Audio through its voice stream. When one is selected:
+
+1. `CallMode.enter()` switches to `MODE_IN_COMMUNICATION` and calls `setCommunicationDevice()` (API 31+) or `startBluetoothSco()` (older versions).
+2. `AudioRecord` uses the `VOICE_COMMUNICATION` source. If the output is the same earbuds, `AudioTrack` uses `USAGE_VOICE_COMMUNICATION` (call link); any other output keeps `USAGE_MEDIA`.
+3. If call mode is not available, the app uses the phone mic and shows a warning. It does not retry until the selection changes.
+
+The limitations are shown in the UI: bandwidth of 4 kHz (CVSD) or 8 kHz (mSBC/LC3), call-quality playback on the same earbuds, Android's call processing always on, +20–50 ms latency, other media muted, phone calls take over, and the volume keys may map to call volume.
+
+### 3.3 Volume keys and loudness
+
+- While the engine runs, a `MediaSession` with remote playback (`VolumeProvider`, 20 steps) takes over the hardware volume keys, also on the lock screen. **The keys change the gain in 2 dB steps.** More gain means less dynamic range; the maximum output stays at the limiter ceiling.
+- The app never changes Android's media volume by itself. The Setup screen has −/+ buttons that call `adjustStreamVolume(..., FLAG_SHOW_UI)`, so Android's hearing-protection warning (safe media volume) and its sound-dose limits stay in force.
+- The "Not a medical device" disclaimer is a footer above the navigation bar on every screen.
 
 ## 4. F-Droid publishing
 

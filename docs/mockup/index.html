@@ -65,6 +65,8 @@
   .radio input { accent-color: var(--accent); margin-top: 3px; }
   .radio small { display: block; font-size: 11px; color: var(--muted); }
   nav.four { grid-template-columns: repeat(4, 1fr); padding: 16px 0 18px; }
+  .kv { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--muted); }
+  .kv b { color: var(--text); font-weight: 500; text-align: right; }
   .note { font-size: 11px; color: var(--muted); line-height: 1.4; }
 </style>
 </head>
@@ -83,8 +85,7 @@
       <div class="appbar"><h2>Listen</h2><span class="chip"><span class="dot"></span>Running</span></div>
       <div class="content">
         <div style="display:flex; gap:8px; flex-wrap:wrap">
-          <span class="chip">USB-C headset · ~24 ms</span>
-          <span class="chip warn" title="Shown only when output is Bluetooth A2DP">⚠ Bluetooth adds ~200 ms</span>
+          <span class="chip" title="Tap opens Setup. Amber with ⚠ when Setup shows a warning.">🎤 USB audio → 🎧 Wired · 24 ms</span>
         </div>
         <button class="big" id="toggle">STOP<small>tap to mute</small></button>
         <div class="card">
@@ -200,25 +201,25 @@
       <div class="appbar"><h2>Setup</h2></div>
       <div class="content">
         <div class="card">
+          <span class="label">In use now</span>
+          <div class="kv"><span>Microphone</span><b>USB audio · Hub Mic</b></div>
+          <div class="kv"><span>Headphones</span><b>Wired headphones</b></div>
+          <div class="kv"><span>Latency</span><b>≈ 24 ms · 48000 Hz</b></div>
+        </div>
+        <div class="card">
           <span class="label">Microphone</span>
           <label class="radio"><input type="radio" name="mic"><span>Automatic<small>Phone microphone</small></span></label>
-          <label class="radio"><input type="radio" name="mic"><span>Phone microphone (back)</span></label>
           <label class="radio"><input type="radio" name="mic" checked><span>USB audio · Hub Mic<small>&nbsp;</small></span></label>
-          <label class="radio"><input type="radio" name="mic"><span>Wired headset<small>Near your mouth: picks up your own voice</small></span></label>
+          <label class="radio"><input type="radio" name="mic"><span>Wired headset<small>Place the headset microphone close to the person you want to hear</small></span></label>
         </div>
         <div class="card">
           <span class="label">Headphones</span>
           <label class="radio"><input type="radio" name="out" checked><span>Automatic<small>Wired/USB first, then Bluetooth</small></span></label>
-          <label class="radio"><input type="radio" name="out"><span>Wired headset</span></label>
           <label class="radio"><input type="radio" name="out"><span>Bluetooth · Buds<small>Adds ~200 ms delay</small></span></label>
-        </div>
-        <div class="card">
-          <span class="label">Microphone source</span>
-          <div class="seg"><span class="on">Unprocessed</span><span>Voice recog.</span><span>Default</span></div>
         </div>
       </div>
       <nav class="four">
-        <a href="#">Listen</a><a href="#">Filter</a><a href="#">Limiter</a><a class="on" href="#">Setup</a>
+        <a href="#">Listen</a><a href="#">Filter</a><a href="#">Limiter</a><a class="on" href="#">⚙ Setup</a>
       </nav>
     </div>
     <span>4 · Setup</span>

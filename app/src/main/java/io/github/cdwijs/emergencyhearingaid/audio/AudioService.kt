@@ -36,7 +36,8 @@ class AudioService : Service() {
     private val main = Handler(Looper.getMainLooper())
     private lateinit var am: AudioManager
     private var engine: AudioEngine? = null
-    private var output: AudioDeviceInfo? = null
+    private var input: Resolved? = null
+    private var output: Resolved? = null
 
     private val noisyReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -46,7 +47,22 @@ class AudioService : Service() {
 
     private val deviceCallback = object : AudioDeviceCallback() {
         override fun onAudioDevicesRemoved(removed: Array<out AudioDeviceInfo>) {
-            if (removed.any { it.id == output?.id }) shutdown()
+            if (engine == null) return
+            val ids = removed.map { it.id }
+            when {
+                // Losing the output must never send audio to the loudspeaker: stop.
+                output?.device?.id in ids -> shutdown()
+                // Losing the microphone: restart, which falls back to the phone microphone.
+                input?.device?.id in ids -> restartEngine()
+            }
+        }
+
+        override fun onAudioDevicesAdded(added: Array<out AudioDeviceInfo>) {
+            // Switch back as soon as a selected device that was missing reconnects.
+            if (engine == null) return
+            val inputBack = input?.fallback == true && Routes.resolveInput(am, HearingAid.inputDevice.value).let { !it.fallback }
+            val outputBack = output?.fallback == true && Routes.resolveOutput(am, HearingAid.outputDevice.value).let { !it.fallback }
+            if (inputBack || outputBack) restartEngine()
         }
     }
 
@@ -66,6 +82,7 @@ class AudioService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_STOP -> shutdown()
+            ACTION_RESTART -> if (engine != null) restartEngine() else stopSelf()
             else -> if (engine == null) startEngine()
         }
         return START_NOT_STICKY
@@ -92,12 +109,14 @@ class AudioService : Service() {
             fail(e.message ?: e.javaClass.simpleName)
             return
         }
-        val out = Routes.findHeadphones(am)
-        if (out == null) {
+        val out = Routes.resolveOutput(am, HearingAid.outputDevice.value)
+        val outDevice = out.device
+        if (outDevice == null) {
             fail(getString(R.string.error_no_headphones))
             return
         }
-        val eng = AudioEngine(am, out, HearingAid.micSource.value) { msg -> main.post { fail(msg) } }
+        val inp = Routes.resolveInput(am, HearingAid.inputDevice.value)
+        val eng = AudioEngine(am, inp.device, outDevice, HearingAid.micSource.value) { msg -> main.post { fail(msg) } }
         eng.chain.params = HearingAid.params.value
         try {
             eng.start()
@@ -106,6 +125,7 @@ class AudioService : Service() {
             return
         }
         engine = eng
+        input = inp
         output = out
         HearingAid.chain = eng.chain
         publishStatus()
@@ -113,11 +133,15 @@ class AudioService : Service() {
 
     private fun publishStatus() {
         val eng = engine ?: return
-        val out = output ?: return
+        val out = eng.routedOutput ?: output?.device ?: return
+        val inp = eng.routedInput ?: input?.device
         HearingAid.setStatus(
             EngineStatus(
                 running = true,
                 outputName = Routes.displayName(out),
+                inputName = inp?.let(Routes::displayName),
+                inputFallback = input?.fallback == true,
+                outputFallback = output?.fallback == true,
                 bluetooth = Routes.isHighLatencyBluetooth(out),
                 latencyMs = eng.latencyMs,
                 sampleRate = eng.sampleRate,
@@ -132,7 +156,13 @@ class AudioService : Service() {
         HearingAid.chain = null
         engine?.stop()
         engine = null
+        input = null
         output = null
+    }
+
+    private fun restartEngine() {
+        stopEngine()
+        startEngine()
     }
 
     private fun fail(message: String) {
@@ -179,12 +209,18 @@ class AudioService : Service() {
 
     companion object {
         private const val ACTION_STOP = "io.github.cdwijs.emergencyhearingaid.STOP"
+        private const val ACTION_RESTART = "io.github.cdwijs.emergencyhearingaid.RESTART"
         private const val CHANNEL_ID = "engine"
         private const val NOTIFICATION_ID = 1
         private const val STATUS_INTERVAL_MS = 1000L
 
         fun start(context: Context) =
             ContextCompat.startForegroundService(context, Intent(context, AudioService::class.java))
+
+        /** Applies changed device or microphone-source settings; does nothing when stopped. */
+        fun restart(context: Context) {
+            context.startService(Intent(context, AudioService::class.java).setAction(ACTION_RESTART))
+        }
 
         fun stop(context: Context) {
             context.startService(Intent(context, AudioService::class.java).setAction(ACTION_STOP))

@@ -18,6 +18,7 @@ import io.github.cdwijs.emergencyhearingaid.dsp.DspChain
  */
 class AudioEngine(
     private val am: AudioManager,
+    private val input: AudioDeviceInfo?,
     private val output: AudioDeviceInfo,
     private val micSource: MicSource,
     private val onError: (String) -> Unit,
@@ -32,6 +33,12 @@ class AudioEngine(
     @Volatile
     var latencyMs: Int = 0
         private set
+
+    /** Input Android actually routed to; a preferred device is only a hint. */
+    val routedInput: AudioDeviceInfo? get() = record?.routedDevice
+
+    /** Output Android actually routed to. */
+    val routedOutput: AudioDeviceInfo? get() = track?.routedDevice
 
     @Volatile
     private var running = false
@@ -79,7 +86,8 @@ class AudioEngine(
             rec.release()
             error("Could not open the microphone")
         }
-        Routes.findBuiltInMic(am)?.let { rec.preferredDevice = it }
+        // Without this, Android records from a headset microphone as soon as one is plugged in.
+        input?.let { rec.preferredDevice = it }
         return rec
     }
 

@@ -10,9 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -23,7 +20,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.cdwijs.emergencyhearingaid.R
-import io.github.cdwijs.emergencyhearingaid.audio.MicSource
 import io.github.cdwijs.emergencyhearingaid.dsp.DspParams
 import io.github.cdwijs.emergencyhearingaid.dsp.filterResponseDb
 import kotlin.math.log10
@@ -37,12 +33,7 @@ private const val PLOT_POINTS = 160
 private const val PLOT_SAMPLE_RATE = 48000
 
 @Composable
-fun FilterScreen(
-    params: DspParams,
-    micSource: MicSource,
-    onParams: (DspParams) -> Unit,
-    onMicSource: (MicSource) -> Unit,
-) {
+fun FilterScreen(params: DspParams, onParams: (DspParams) -> Unit) {
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -64,25 +55,6 @@ fun FilterScreen(
             ) { onParams(params.copy(lowPassHz = roundHz(it))) }
             Text(
                 stringResource(R.string.filter_note),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-
-        SectionCard(stringResource(R.string.mic_source)) {
-            val labels = listOf(R.string.mic_unprocessed, R.string.mic_voice_recognition, R.string.mic_default)
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                MicSource.entries.forEachIndexed { i, source ->
-                    SegmentedButton(
-                        selected = micSource == source,
-                        onClick = { onMicSource(source) },
-                        shape = SegmentedButtonDefaults.itemShape(i, MicSource.entries.size),
-                        label = { Text(stringResource(labels[i]), maxLines = 1) },
-                    )
-                }
-            }
-            Text(
-                stringResource(R.string.mic_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

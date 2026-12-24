@@ -2,6 +2,7 @@
 package io.github.cdwijs.emergencyhearingaid
 
 import android.content.Context
+import io.github.cdwijs.emergencyhearingaid.audio.DeviceKey
 import io.github.cdwijs.emergencyhearingaid.audio.MicSource
 import io.github.cdwijs.emergencyhearingaid.dsp.DspChain
 import io.github.cdwijs.emergencyhearingaid.dsp.DspParams
@@ -13,6 +14,11 @@ import kotlinx.coroutines.flow.asStateFlow
 data class EngineStatus(
     val running: Boolean = false,
     val outputName: String? = null,
+    val inputName: String? = null,
+    /** The selected microphone is not connected; the phone microphone is used instead. */
+    val inputFallback: Boolean = false,
+    /** The selected output is not connected; automatic headphone selection is used instead. */
+    val outputFallback: Boolean = false,
     val bluetooth: Boolean = false,
     val latencyMs: Int? = null,
     val sampleRate: Int? = null,
@@ -32,6 +38,12 @@ object HearingAid {
     private val _micSource = MutableStateFlow(MicSource.UNPROCESSED)
     val micSource: StateFlow<MicSource> = _micSource.asStateFlow()
 
+    private val _inputDevice = MutableStateFlow<DeviceKey?>(null)
+    val inputDevice: StateFlow<DeviceKey?> = _inputDevice.asStateFlow()
+
+    private val _outputDevice = MutableStateFlow<DeviceKey?>(null)
+    val outputDevice: StateFlow<DeviceKey?> = _outputDevice.asStateFlow()
+
     private val _status = MutableStateFlow(EngineStatus())
     val status: StateFlow<EngineStatus> = _status.asStateFlow()
 
@@ -45,6 +57,8 @@ object HearingAid {
         store = ParamStore(context.applicationContext)
         _params.value = store.loadParams()
         _micSource.value = store.loadMicSource()
+        _inputDevice.value = store.inputDevice
+        _outputDevice.value = store.outputDevice
     }
 
     fun setParams(params: DspParams) {
@@ -56,6 +70,16 @@ object HearingAid {
     fun setMicSource(source: MicSource) {
         _micSource.value = source
         store.save(source)
+    }
+
+    fun setInputDevice(key: DeviceKey?) {
+        _inputDevice.value = key
+        store.inputDevice = key
+    }
+
+    fun setOutputDevice(key: DeviceKey?) {
+        _outputDevice.value = key
+        store.outputDevice = key
     }
 
     var batteryHintDismissed: Boolean

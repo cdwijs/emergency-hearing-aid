@@ -59,7 +59,11 @@ fun ListenScreen(params: DspParams, status: EngineStatus, onParams: (DspParams) 
     fun startIfPossible() {
         hint = null
         val am = context.getSystemService(AudioManager::class.java)
-        if (Routes.findHeadphones(am) == null) hint = noHeadphones else AudioService.start(context)
+        if (Routes.resolveOutput(am, HearingAid.outputDevice.value).device == null) {
+            hint = noHeadphones
+        } else {
+            AudioService.start(context)
+        }
     }
 
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
@@ -91,10 +95,27 @@ fun ListenScreen(params: DspParams, status: EngineStatus, onParams: (DspParams) 
         Text(stringResource(R.string.tab_listen), style = MaterialTheme.typography.headlineSmall)
 
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (status.running && status.inputName != null) {
+                AssistChip(onClick = {}, label = { Text("🎤 ${status.inputName}") })
+            }
             if (status.running && status.outputName != null) {
                 AssistChip(onClick = {}, label = {
-                    Text("${status.outputName} · ~${status.latencyMs} ms · ${status.sampleRate} Hz")
+                    Text("🎧 ${status.outputName} · ~${status.latencyMs} ms · ${status.sampleRate} Hz")
                 })
+            }
+            if (status.running && status.inputFallback) {
+                AssistChip(
+                    onClick = {},
+                    label = { Text(stringResource(R.string.warning_input_fallback)) },
+                    colors = AssistChipDefaults.assistChipColors(labelColor = MeterAmber),
+                )
+            }
+            if (status.running && status.outputFallback) {
+                AssistChip(
+                    onClick = {},
+                    label = { Text(stringResource(R.string.warning_output_fallback)) },
+                    colors = AssistChipDefaults.assistChipColors(labelColor = MeterAmber),
+                )
             }
             if (status.running && status.bluetooth) {
                 AssistChip(

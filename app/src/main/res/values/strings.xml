@@ -5,6 +5,7 @@
     <string name="tab_listen">Listen</string>
     <string name="tab_filter">Filter</string>
     <string name="tab_limiter">Limiter</string>
+    <string name="tab_setup">Setup</string>
     <string name="start">START</string>
     <string name="stop">STOP</string>
     <string name="gain">Gain</string>
@@ -40,4 +41,17 @@
     <string name="battery_text">Battery optimization is on for this app. Some phones then stop it a few minutes after the screen locks.</string>
     <string name="battery_allow">Allow</string>
     <string name="battery_dismiss">Not now</string>
+    <string name="setup_microphone">Microphone</string>
+    <string name="setup_microphone_note">Use a microphone close to the people you want to hear. A headset or earbud microphone sits near your own mouth and mainly picks up your voice. Bluetooth microphones are not supported (they force low-quality call mode).</string>
+    <string name="setup_output">Headphones</string>
+    <string name="setup_output_note">The phone loudspeaker is never offered: it would cause feedback. If the selected device disconnects, the amplifier stops.</string>
+    <string name="device_auto">Automatic</string>
+    <string name="device_auto_input">Phone microphone</string>
+    <string name="device_auto_output">Wired/USB headphones first, then Bluetooth</string>
+    <string name="device_not_connected">Not connected. Falls back to automatic.</string>
+    <string name="device_mic_near_you">Near your mouth: picks up your own voice</string>
+    <string name="device_bt_latency">Adds ~200 ms delay</string>
+    <string name="device_usb_output">Generic USB audio. Make sure this is headphones, not a speaker.</string>
+    <string name="warning_input_fallback">⚠ Selected mic missing, using phone mic</string>
+    <string name="warning_output_fallback">⚠ Selected output missing, using automatic</string>
 </resources>

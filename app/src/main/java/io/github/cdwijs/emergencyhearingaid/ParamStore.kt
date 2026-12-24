@@ -3,6 +3,7 @@ package io.github.cdwijs.emergencyhearingaid
 
 import android.content.Context
 import androidx.core.content.edit
+import io.github.cdwijs.emergencyhearingaid.audio.DeviceKey
 import io.github.cdwijs.emergencyhearingaid.audio.MicSource
 import io.github.cdwijs.emergencyhearingaid.dsp.BandParams
 import io.github.cdwijs.emergencyhearingaid.dsp.DspParams
@@ -46,6 +47,16 @@ class ParamStore(context: Context) {
         MicSource.entries.firstOrNull { it.name == prefs.getString("mic", null) } ?: MicSource.UNPROCESSED
 
     fun save(source: MicSource) = prefs.edit { putString("mic", source.name) }
+
+    /** Selected microphone; null means automatic (the phone's own microphone). */
+    var inputDevice: DeviceKey?
+        get() = DeviceKey.decode(prefs.getString("input_device", null))
+        set(value) = prefs.edit { putString("input_device", value?.encode()) }
+
+    /** Selected output; null means automatic (wired/USB headphones first, then Bluetooth). */
+    var outputDevice: DeviceKey?
+        get() = DeviceKey.decode(prefs.getString("output_device", null))
+        set(value) = prefs.edit { putString("output_device", value?.encode()) }
 
     var batteryHintDismissed: Boolean
         get() = prefs.getBoolean("battery_hint_dismissed", false)

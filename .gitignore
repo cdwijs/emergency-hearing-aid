@@ -1,6 +1,15 @@
+# Build output
 build/
 out/
 tmp/
+.gradle/
+.kotlin/
 
-
-
+# Local config
+local.properties
+*.iml
+.idea/
+.DS_Store
+captures/
+*.keystore
+*.jks

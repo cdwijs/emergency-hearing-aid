@@ -4,14 +4,14 @@ Categories:
   - Multimedia
 License: GPL-3.0-or-later
 AuthorName: cdwijs
-SourceCode: https://github.com/cdwijs/emergeny-hearing-aid
-IssueTracker: https://github.com/cdwijs/emergeny-hearing-aid/issues
-Changelog: https://github.com/cdwijs/emergeny-hearing-aid/tree/main/fastlane/metadata/android/en-US/changelogs
+SourceCode: https://github.com/cdwijs/emergency-hearing-aid
+IssueTracker: https://github.com/cdwijs/emergency-hearing-aid/issues
+Changelog: https://github.com/cdwijs/emergency-hearing-aid/tree/main/fastlane/metadata/android/en-US/changelogs
 
 AutoName: Emergency Hearing Aid
 
 RepoType: git
-Repo: https://github.com/cdwijs/emergeny-hearing-aid.git
+Repo: https://github.com/cdwijs/emergency-hearing-aid.git
 
 Builds:
   - versionName: 1.0.0

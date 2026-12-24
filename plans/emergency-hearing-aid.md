@@ -158,7 +158,7 @@ The limitations are shown in the UI: bandwidth of 4 kHz (CVSD) or 8 kHz (mSBC/LC
 
 ```mermaid
 flowchart LR
-    TAG[git tag v1.0.0<br/>versionCode bumped] --> GH[GitHub<br/>cdwijs/emergeny-hearing-aid]
+    TAG[git tag v1.0.0<br/>versionCode bumped] --> GH[GitHub<br/>cdwijs/emergency-hearing-aid]
     GH --> MR[MR to fdroiddata<br/>metadata/io.github.cdwijs.emergencyhearingaid.yml]
     MR --> FBS[F-Droid build server<br/>builds from source]
     FBS --> REPO[F-Droid repo]

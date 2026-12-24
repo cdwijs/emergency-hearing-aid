@@ -98,6 +98,7 @@ flowchart TB
 ### Safety behaviour
 1. **No output to the loudspeaker.** The engine only starts if a headset is connected (wired, USB or Bluetooth). Phone microphone plus phone speaker would howl with feedback and could startle the user.
 2. **Unplug or disconnect → mute and stop** (`ACTION_AUDIO_BECOMING_NOISY` and `AudioDeviceCallback`).
+   If only the selected *microphone* disappears, the engine restarts on the phone microphone instead.
 3. **Gain ramp on start,** as described in 1.2.
 4. **Output ceiling** cannot be set above −1 dBFS.
 5. **Notification** with a Stop action while the engine runs (required for a microphone foreground service anyway).
@@ -116,7 +117,24 @@ Mockup: `docs/mockup/index.html` (open it locally in a browser; it covers the Li
 - **Listen:** large Start/Stop button, master gain slider, input and output meters, 4 gain-reduction bars, output device chip with a latency warning for Bluetooth.
 - **Filter:** live frequency-response plot, sliders for HPF and LPF, "Mic source" selector (`UNPROCESSED` / `VOICE_RECOGNITION` / `MIC`).
 - **Limiter:** crossover frequencies, per-band threshold, attack and release, output ceiling.
+- **Setup:** choose the microphone and the headphones, plus the mic source (moved here from Filter). See 3.1.
 - Material 3, dynamic colour, dark theme by default (the app is used in public; it also uses less battery on OLED screens).
+
+### 3.1 Device selection
+
+Earbuds and USB hubs often contain a microphone. Android switches recording to a
+headset microphone automatically, but that microphone sits next to the user's own
+mouth, not near the people they want to hear. So the input is always chosen explicitly.
+
+| | Automatic (default) | Manual choice |
+|---|---|---|
+| **Microphone** | Phone's built-in mic (never a headset mic) | Built-in mics (bottom/back), USB device/headset, wired headset mic. Bluetooth mics are excluded: they need SCO call mode, which also drops the output to 16 kHz mono. |
+| **Output** | Wired/USB headset first, then Bluetooth | Same, plus generic USB audio (hub/DAC), with a warning that it could be a speaker. Never the built-in speaker or earpiece. |
+
+- The selection is stored as `type|productName|address`, because `AudioDeviceInfo.id` changes on every reconnect. Matching tries the exact key first, then type + name (USB addresses change with the port).
+- **Selected device missing at start:** the input falls back to the phone mic and the output falls back to automatic. The Listen screen shows an amber warning.
+- **While running:** if the selected device reconnects, the engine switches back to it. Changing a selection restarts the engine (about 100 ms gap).
+- The Listen screen shows the devices Android *actually* routed to (`routedDevice`), since a preferred device is only a hint.
 
 ## 4. F-Droid publishing
 

@@ -2,6 +2,7 @@
 package io.github.cdwijs.emergencyhearingaid.ui
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -47,25 +48,28 @@ fun App() {
 
     Scaffold(
         bottomBar = {
-            NavigationBar {
-                Tab.entries.forEachIndexed { i, t ->
-                    NavigationBarItem(
-                        selected = tab == i,
-                        onClick = { tab = i },
-                        icon = { Icon(painterResource(t.icon), contentDescription = null) },
-                        label = { Text(stringResource(t.label)) },
-                    )
+            Column {
+                Disclaimer()
+                NavigationBar {
+                    Tab.entries.forEachIndexed { i, t ->
+                        NavigationBarItem(
+                            selected = tab == i,
+                            onClick = { tab = i },
+                            icon = { Icon(painterResource(t.icon), contentDescription = null) },
+                            label = { Text(stringResource(t.label)) },
+                        )
+                    }
                 }
             }
         },
     ) { padding ->
         Box(Modifier.padding(padding)) {
             when (Tab.entries[tab]) {
-                Tab.LISTEN -> ListenScreen(params, status, HearingAid::setParams)
+                Tab.LISTEN -> ListenScreen(params, status, HearingAid::setParams) { tab = Tab.SETUP.ordinal }
                 Tab.FILTER -> FilterScreen(params, HearingAid::setParams)
                 Tab.LIMITER -> LimiterScreen(params, HearingAid::setParams)
                 Tab.SETUP -> SetupScreen(
-                    inputDevice, outputDevice, micSource,
+                    status, inputDevice, outputDevice, micSource,
                     restarting(HearingAid::setInputDevice),
                     restarting(HearingAid::setOutputDevice),
                     restarting(HearingAid::setMicSource),

@@ -10,8 +10,8 @@
     <string name="stop">STOP</string>
     <string name="gain">Gain</string>
     <string name="gain_reduction">Gain reduction per band</string>
-    <string name="warning_bluetooth">⚠ Bluetooth adds ~200 ms delay</string>
-    <string name="disclaimer">Not a medical device. Output is always limited to the ceiling set under Limiter. Start with low gain.</string>
+    <string name="warning_bluetooth">⚠ Classic Bluetooth adds ~200 ms delay: sound lags behind lip movement. Wired or USB earbuds are much faster.</string>
+    <string name="disclaimer">Not a medical device. Have your hearing checked by a professional.</string>
     <string name="error_no_headphones">Connect headphones first. The phone speaker is never used, to avoid feedback.</string>
     <string name="error_no_permission">Microphone permission is required.</string>
     <string name="band_filter">Band filter</string>
@@ -42,16 +42,30 @@
     <string name="battery_allow">Allow</string>
     <string name="battery_dismiss">Not now</string>
     <string name="setup_microphone">Microphone</string>
-    <string name="setup_microphone_note">Use a microphone close to the people you want to hear. A headset or earbud microphone sits near your own mouth and mainly picks up your voice. Bluetooth microphones are not supported (they force low-quality call mode).</string>
+    <string name="setup_microphone_note">Use a microphone close to the people you want to hear. A headset microphone works well when you place it close to the person you want to hear, not on your own head.</string>
     <string name="setup_output">Headphones</string>
     <string name="setup_output_note">The phone loudspeaker is never offered: it would cause feedback. If the selected device disconnects, the amplifier stops.</string>
     <string name="device_auto">Automatic</string>
     <string name="device_auto_input">Phone microphone</string>
     <string name="device_auto_output">Wired/USB headphones first, then Bluetooth</string>
     <string name="device_not_connected">Not connected. Falls back to automatic.</string>
-    <string name="device_mic_near_you">Near your mouth: picks up your own voice</string>
+    <string name="device_mic_near_you">Place the headset microphone close to the person you want to hear</string>
     <string name="device_bt_latency">Adds ~200 ms delay</string>
     <string name="device_usb_output">Generic USB audio. Make sure this is headphones, not a speaker.</string>
-    <string name="warning_input_fallback">⚠ Selected mic missing, using phone mic</string>
-    <string name="warning_output_fallback">⚠ Selected output missing, using automatic</string>
+    <string name="warning_input_fallback">⚠ The selected microphone is not connected; the phone microphone is used.</string>
+    <string name="warning_output_fallback">⚠ The selected headphones are not connected; automatic selection is used.</string>
+    <string name="in_use_running">In use now</string>
+    <string name="in_use_stopped">Will be used on start</string>
+    <string name="in_use_none">None</string>
+    <string name="in_use_latency">Latency</string>
+    <string name="in_use_latency_value">≈ %1$d ms · %2$d Hz</string>
+    <string name="gain_volume_keys">While running, the volume keys change the gain in 2 dB steps, also when locked. More gain = less dynamic range; the maximum output stays at the ceiling.</string>
+    <string name="media_volume">Headphone volume (Android)</string>
+    <string name="media_volume_note">The final loudness, applied after the limiter. The volume keys control the gain instead, so set this here. Android\'s hearing-protection warning and limits apply.</string>
+    <string name="device_bt_mic">Bluetooth: works only in call mode, see the limitations below</string>
+    <string name="device_bt_mic_no_call_mode">⚠ Call mode (SCO) is not available right now; the phone microphone will be used</string>
+    <string name="device_bt_no_mic">⚠ No microphone available. This device is connected for media only and offers no call mode (HFP/SCO or LE Audio voice), so Android cannot record from it. Check that \"Calls\" / \"Phone audio\" is enabled for it in the Bluetooth settings.</string>
+    <string name="bt_mic_limitations">Bluetooth microphones only work in call mode. Limitations:\n• Audio bandwidth is 4 kHz on older earbuds (CVSD) and 8 kHz with wideband speech (mSBC/LC3); everything above that is lost and the low-pass filter has no effect there.\n• If the same earbuds play the sound, their playback also drops to call quality: mono and the same narrow bandwidth.\n• Android\'s call processing (echo cancellation, noise suppression, automatic gain) is always on, so the \"Unprocessed\" source does not apply.\n• Adds roughly 20–50 ms of extra delay.\n• Other media audio may be muted while it runs, and a phone call takes over the link.\n• The volume keys may control the call volume instead of the gain.\n• Earbuds have the microphone at your own ear; a Bluetooth headset works better placed close to the person you want to hear.</string>
+    <string name="warning_call_mode">⚠ Bluetooth microphone in call mode: reduced bandwidth and quality (see Microphone notes).</string>
+    <string name="warning_no_call_mode">⚠ The Bluetooth microphone could not switch to call mode (SCO); the phone microphone is used.</string>
 </resources>

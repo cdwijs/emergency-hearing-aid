@@ -36,6 +36,10 @@ class AudioService : Service() {
     private val main = Handler(Looper.getMainLooper())
     private lateinit var am: AudioManager
     private var engine: AudioEngine? = null
+    private var volumeKeys: GainVolumeKeys? = null
+    private lateinit var callMode: CallMode
+    private var callModeActive = false
+    private var noCallMode = false
     private var input: Resolved? = null
     private var output: Resolved? = null
 
@@ -60,7 +64,9 @@ class AudioService : Service() {
         override fun onAudioDevicesAdded(added: Array<out AudioDeviceInfo>) {
             // Switch back as soon as a selected device that was missing reconnects.
             if (engine == null) return
-            val inputBack = input?.fallback == true && Routes.resolveInput(am, HearingAid.inputDevice.value).let { !it.fallback }
+            // Not after a call-mode failure: the Bluetooth mic is present, retrying would fail again.
+            val inputBack = input?.fallback == true && !noCallMode &&
+                Routes.resolveInput(am, HearingAid.inputDevice.value).let { !it.fallback }
             val outputBack = output?.fallback == true && Routes.resolveOutput(am, HearingAid.outputDevice.value).let { !it.fallback }
             if (inputBack || outputBack) restartEngine()
         }
@@ -72,6 +78,7 @@ class AudioService : Service() {
         super.onCreate()
         HearingAid.init(this)
         am = getSystemService(AudioManager::class.java)
+        callMode = CallMode(am)
         ContextCompat.registerReceiver(
             this, noisyReceiver, IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY),
             ContextCompat.RECEIVER_NOT_EXPORTED,
@@ -115,8 +122,20 @@ class AudioService : Service() {
             fail(getString(R.string.error_no_headphones))
             return
         }
-        val inp = Routes.resolveInput(am, HearingAid.inputDevice.value)
-        val eng = AudioEngine(am, inp.device, outDevice, HearingAid.micSource.value) { msg -> main.post { fail(msg) } }
+        var inp = Routes.resolveInput(am, HearingAid.inputDevice.value)
+        val btMic = inp.device?.takeIf(Routes::isBluetoothInput)
+        noCallMode = false
+        if (btMic != null) {
+            callModeActive = callMode.enter(btMic)
+            if (!callModeActive) {
+                // No HFP/SCO or LE Audio voice link: fall back to the phone microphone.
+                noCallMode = true
+                inp = Routes.resolveInput(am, null).copy(fallback = true)
+            }
+        }
+        val eng = AudioEngine(am, inp.device, outDevice, HearingAid.micSource.value, callModeActive) { msg ->
+            main.post { fail(msg) }
+        }
         eng.chain.params = HearingAid.params.value
         try {
             eng.start()
@@ -127,6 +146,7 @@ class AudioService : Service() {
         engine = eng
         input = inp
         output = out
+        volumeKeys = GainVolumeKeys(this)
         HearingAid.chain = eng.chain
         publishStatus()
     }
@@ -140,8 +160,12 @@ class AudioService : Service() {
                 running = true,
                 outputName = Routes.displayName(out),
                 inputName = inp?.let(Routes::displayName),
+                outputShort = Routes.shortName(out),
+                inputShort = inp?.let(Routes::shortName),
                 inputFallback = input?.fallback == true,
                 outputFallback = output?.fallback == true,
+                callMode = callModeActive,
+                noCallMode = noCallMode,
                 bluetooth = Routes.isHighLatencyBluetooth(out),
                 latencyMs = eng.latencyMs,
                 sampleRate = eng.sampleRate,
@@ -154,8 +178,12 @@ class AudioService : Service() {
     private fun stopEngine() {
         main.removeCallbacksAndMessages(null)
         HearingAid.chain = null
+        volumeKeys?.release()
+        volumeKeys = null
         engine?.stop()
         engine = null
+        callMode.exit()
+        callModeActive = false
         input = null
         output = null
     }

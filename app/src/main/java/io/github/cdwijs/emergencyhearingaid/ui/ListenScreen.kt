@@ -10,7 +10,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -50,7 +49,7 @@ import kotlinx.coroutines.delay
 private val BAND_LABELS = listOf("Low", "Low-mid", "High-mid", "High")
 
 @Composable
-fun ListenScreen(params: DspParams, status: EngineStatus, onParams: (DspParams) -> Unit) {
+fun ListenScreen(params: DspParams, status: EngineStatus, onParams: (DspParams) -> Unit, onOpenSetup: () -> Unit) {
     val context = LocalContext.current
     var hint by remember { mutableStateOf<String?>(null) }
     val noHeadphones = stringResource(R.string.error_no_headphones)
@@ -94,36 +93,20 @@ fun ListenScreen(params: DspParams, status: EngineStatus, onParams: (DspParams) 
     ) {
         Text(stringResource(R.string.tab_listen), style = MaterialTheme.typography.headlineSmall)
 
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (status.running && status.inputName != null) {
-                AssistChip(onClick = {}, label = { Text("🎤 ${status.inputName}") })
-            }
-            if (status.running && status.outputName != null) {
-                AssistChip(onClick = {}, label = {
-                    Text("🎧 ${status.outputName} · ~${status.latencyMs} ms · ${status.sampleRate} Hz")
-                })
-            }
-            if (status.running && status.inputFallback) {
-                AssistChip(
-                    onClick = {},
-                    label = { Text(stringResource(R.string.warning_input_fallback)) },
-                    colors = AssistChipDefaults.assistChipColors(labelColor = MeterAmber),
-                )
-            }
-            if (status.running && status.outputFallback) {
-                AssistChip(
-                    onClick = {},
-                    label = { Text(stringResource(R.string.warning_output_fallback)) },
-                    colors = AssistChipDefaults.assistChipColors(labelColor = MeterAmber),
-                )
-            }
-            if (status.running && status.bluetooth) {
-                AssistChip(
-                    onClick = {},
-                    label = { Text(stringResource(R.string.warning_bluetooth)) },
-                    colors = AssistChipDefaults.assistChipColors(labelColor = MeterAmber),
-                )
-            }
+        // Short form; details and warnings are on the Setup screen, which a tap opens.
+        if (status.running && status.inputShort != null && status.outputShort != null) {
+            AssistChip(
+                onClick = onOpenSetup,
+                label = {
+                    val warning = if (status.hasWarning) "⚠ " else ""
+                    Text("$warning🎤 ${status.inputShort} → 🎧 ${status.outputShort} · ${status.latencyMs} ms")
+                },
+                colors = if (status.hasWarning) {
+                    AssistChipDefaults.assistChipColors(labelColor = MeterAmber)
+                } else {
+                    AssistChipDefaults.assistChipColors()
+                },
+            )
         }
 
         Button(
@@ -154,6 +137,11 @@ fun ListenScreen(params: DspParams, status: EngineStatus, onParams: (DspParams) 
                 stringResource(R.string.gain), params.gainDb,
                 DspParams.GAIN_MIN_DB..DspParams.GAIN_MAX_DB, ::formatSignedDb,
             ) { onParams(params.copy(gainDb = Math.round(it).toFloat())) }
+            Text(
+                stringResource(R.string.gain_volume_keys),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             LevelMeter("IN", inDb)
             LevelMeter("OUT", outDb)
         }
@@ -167,12 +155,6 @@ fun ListenScreen(params: DspParams, status: EngineStatus, onParams: (DspParams) 
         }
 
         BatteryHint()
-
-        Text(
-            stringResource(R.string.disclaimer),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 

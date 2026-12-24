@@ -20,7 +20,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import io.github.cdwijs.emergencyhearingaid.R
 import java.util.Locale
 import kotlin.math.ln
 import kotlin.math.pow
@@ -35,6 +38,18 @@ fun SectionCard(title: String? = null, content: @Composable ColumnScope.() -> Un
             content()
         }
     }
+}
+
+/** Medical-device disclaimer, shown above the navigation bar on every screen. */
+@Composable
+fun Disclaimer() {
+    Text(
+        stringResource(R.string.disclaimer),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(horizontal = 16.dp, vertical = 6.dp),
+    )
 }
 
 /** Slider with a label and a formatted value; linear or logarithmic mapping. */

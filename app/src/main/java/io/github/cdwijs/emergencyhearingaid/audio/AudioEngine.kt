@@ -8,6 +8,7 @@ import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.AudioRecord
 import android.media.AudioTrack
+import android.media.MediaRecorder
 import android.os.Process
 import androidx.annotation.RequiresPermission
 import io.github.cdwijs.emergencyhearingaid.dsp.DspChain
@@ -21,6 +22,8 @@ class AudioEngine(
     private val input: AudioDeviceInfo?,
     private val output: AudioDeviceInfo,
     private val micSource: MicSource,
+    /** True when a Bluetooth microphone is used through call mode (see [CallMode]). */
+    private val callMode: Boolean,
     private val onError: (String) -> Unit,
 ) {
     val sampleRate: Int = am.getProperty(AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE)?.toIntOrNull() ?: 48000
@@ -78,7 +81,8 @@ class AudioEngine(
         val minBytes = AudioRecord.getMinBufferSize(sampleRate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_FLOAT)
         check(minBytes > 0) { "Microphone does not support float input at $sampleRate Hz" }
         val rec = AudioRecord.Builder()
-            .setAudioSource(micSource.resolve(am))
+            // Call-mode (SCO / LE Audio voice) input is only routed for the voice-communication source.
+            .setAudioSource(if (callMode) MediaRecorder.AudioSource.VOICE_COMMUNICATION else micSource.resolve(am))
             .setAudioFormat(format(AudioFormat.CHANNEL_IN_MONO))
             .setBufferSizeInBytes(maxOf(minBytes, burst * FLOAT_BYTES * 4))
             .build()
@@ -97,7 +101,7 @@ class AudioEngine(
         val trk = AudioTrack.Builder()
             .setAudioAttributes(
                 AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setUsage(trackUsage())
                     .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                     .build(),
             )
@@ -115,6 +119,17 @@ class AudioEngine(
         trk.bufferSizeInFrames = minOf(trk.bufferCapacityInFrames, burst * 2)
         return trk
     }
+
+    /**
+     * In call mode, the same Bluetooth earbuds can only play over the call link; any
+     * other output (e.g. wired earbuds) keeps normal media playback.
+     */
+    private fun trackUsage(): Int =
+        if (callMode && input != null && Routes.sameDevice(input, output)) {
+            AudioAttributes.USAGE_VOICE_COMMUNICATION
+        } else {
+            AudioAttributes.USAGE_MEDIA
+        }
 
     private fun loop(rec: AudioRecord, trk: AudioTrack) {
         Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO)

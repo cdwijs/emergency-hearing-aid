@@ -64,16 +64,19 @@ object Routes {
         if (Build.VERSION.SDK_INT >= 31) add(AudioDeviceInfo.TYPE_BLE_HEADSET)
     }
 
-    /**
-     * Inputs that work with a plain media-mode AudioRecord. Bluetooth microphones are
-     * left out: they need call-mode (SCO) routing, which also degrades the output.
-     */
-    private val usableInputs = setOf(
-        AudioDeviceInfo.TYPE_BUILTIN_MIC,
-        AudioDeviceInfo.TYPE_USB_DEVICE,
-        AudioDeviceInfo.TYPE_USB_HEADSET,
-        AudioDeviceInfo.TYPE_WIRED_HEADSET,
-    )
+    /** Inputs that are not microphones (call audio, tuners, internal loopbacks). Everything else is offered. */
+    private val nonMicInputs = buildSet {
+        add(AudioDeviceInfo.TYPE_TELEPHONY)
+        add(AudioDeviceInfo.TYPE_FM_TUNER)
+        add(AudioDeviceInfo.TYPE_TV_TUNER)
+        if (Build.VERSION.SDK_INT >= 31) add(AudioDeviceInfo.TYPE_REMOTE_SUBMIX)
+    }
+
+    /** Bluetooth microphones; they only work in call mode, see [CallMode]. */
+    private val bluetoothInputs = buildSet {
+        add(AudioDeviceInfo.TYPE_BLUETOOTH_SCO)
+        if (Build.VERSION.SDK_INT >= 31) add(AudioDeviceInfo.TYPE_BLE_HEADSET)
+    }
 
     /**
      * Outputs that can be selected manually. A generic USB audio device (hub, DAC) is
@@ -84,13 +87,41 @@ object Routes {
 
     fun inputs(am: AudioManager): List<AudioDeviceInfo> =
         am.getDevices(AudioManager.GET_DEVICES_INPUTS)
-            .filter { it.type in usableInputs }
-            .sortedBy { if (it.type == AudioDeviceInfo.TYPE_BUILTIN_MIC) 0 else 1 }
+            .filter { it.type !in nonMicInputs }
+            .sortedBy {
+                when {
+                    it.type == AudioDeviceInfo.TYPE_BUILTIN_MIC -> 0
+                    it.type in bluetoothInputs -> 2
+                    else -> 1
+                }
+            }
 
     fun outputs(am: AudioManager): List<AudioDeviceInfo> =
         am.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
             .filter { it.type in usableOutputs }
             .sortedBy { if (it.type in bluetooth) 1 else 0 }
+
+    fun isBluetoothInput(device: AudioDeviceInfo): Boolean = device.type in bluetoothInputs
+
+    fun isBluetoothInput(key: DeviceKey): Boolean = key.type in bluetoothInputs
+
+    /**
+     * Bluetooth headphones whose microphone Android does not offer: they are connected
+     * for media only and have no call mode (HFP/SCO or LE Audio voice).
+     */
+    fun bluetoothWithoutMic(am: AudioManager): List<AudioDeviceInfo> {
+        val mics = am.getDevices(AudioManager.GET_DEVICES_INPUTS).filter { it.type in bluetoothInputs }
+        return am.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+            .filter { it.type in bluetooth }
+            .filter { out -> mics.none { sameDevice(it, out) } }
+            .distinctBy { it.productName?.toString() }
+    }
+
+    /** Same physical device: equal address where available, otherwise equal product name. */
+    fun sameDevice(a: AudioDeviceInfo, b: AudioDeviceInfo): Boolean {
+        if (Build.VERSION.SDK_INT >= 28 && a.address.isNotBlank() && b.address.isNotBlank()) return a.address == b.address
+        return a.productName?.toString() == b.productName?.toString()
+    }
 
     /** Selected input, or the phone's own microphone in automatic mode or when the selection is missing. */
     fun resolveInput(am: AudioManager, selection: DeviceKey?): Resolved {
@@ -126,28 +157,46 @@ object Routes {
     /** Rough extra latency of the output link, added to the buffer estimate. */
     fun linkLatencyMs(device: AudioDeviceInfo): Int = when {
         device.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP -> 200
+        device.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO -> 40
         device.type in bluetooth -> 30
         else -> 0
     }
 
     fun displayName(device: AudioDeviceInfo): String = displayName(DeviceKey.of(device))
 
+    /** Full name for lists and details, e.g. "USB audio · Hub Mic" or "Phone microphone (back)". */
     fun displayName(key: DeviceKey): String {
-        val kind = when (key.type) {
-            AudioDeviceInfo.TYPE_BUILTIN_MIC -> "Phone microphone"
-            AudioDeviceInfo.TYPE_USB_HEADSET -> "USB headset"
-            AudioDeviceInfo.TYPE_USB_DEVICE -> "USB audio"
-            AudioDeviceInfo.TYPE_WIRED_HEADSET -> "Wired headset"
-            AudioDeviceInfo.TYPE_WIRED_HEADPHONES -> "Wired headphones"
-            AudioDeviceInfo.TYPE_BLUETOOTH_A2DP -> "Bluetooth"
-            AudioDeviceInfo.TYPE_HEARING_AID -> "Hearing aid"
-            else -> "Bluetooth LE"
-        }
+        val kind = kindName(key.type)
         // The built-in mic reports the phone model as name; its address tells bottom/back mics apart.
         if (key.type == AudioDeviceInfo.TYPE_BUILTIN_MIC) {
             return if (key.address.isNotBlank()) "$kind (${key.address})" else kind
         }
         val name = key.name.takeIf { it.isNotBlank() && it != Build.MODEL }
         return if (name != null) "$kind · $name" else kind
+    }
+
+    /** Compact name for the Listen screen, e.g. "USB headset". */
+    fun shortName(device: AudioDeviceInfo): String = when (device.type) {
+        AudioDeviceInfo.TYPE_BUILTIN_MIC -> "Phone mic"
+        AudioDeviceInfo.TYPE_WIRED_HEADPHONES -> "Wired"
+        else -> kindName(device.type)
+    }
+
+    private fun kindName(type: Int): String = when (type) {
+        AudioDeviceInfo.TYPE_BUILTIN_MIC -> "Phone microphone"
+        AudioDeviceInfo.TYPE_USB_HEADSET -> "USB headset"
+        AudioDeviceInfo.TYPE_USB_DEVICE -> "USB audio"
+        AudioDeviceInfo.TYPE_WIRED_HEADSET -> "Wired headset"
+        AudioDeviceInfo.TYPE_WIRED_HEADPHONES -> "Wired headphones"
+        AudioDeviceInfo.TYPE_BLUETOOTH_A2DP -> "Bluetooth"
+        AudioDeviceInfo.TYPE_HEARING_AID -> "Hearing aid"
+        AudioDeviceInfo.TYPE_BLUETOOTH_SCO -> "Bluetooth (call mode)"
+        AudioDeviceInfo.TYPE_BLE_HEADSET -> "Bluetooth LE"
+        AudioDeviceInfo.TYPE_LINE_ANALOG -> "Line in"
+        AudioDeviceInfo.TYPE_LINE_DIGITAL -> "Digital in"
+        AudioDeviceInfo.TYPE_HDMI -> "HDMI"
+        AudioDeviceInfo.TYPE_DOCK -> "Dock"
+        AudioDeviceInfo.TYPE_AUX_LINE -> "Aux in"
+        else -> "Audio device ($type)"
     }
 }

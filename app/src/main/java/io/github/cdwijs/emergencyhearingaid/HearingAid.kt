@@ -15,15 +15,24 @@ data class EngineStatus(
     val running: Boolean = false,
     val outputName: String? = null,
     val inputName: String? = null,
+    val outputShort: String? = null,
+    val inputShort: String? = null,
     /** The selected microphone is not connected; the phone microphone is used instead. */
     val inputFallback: Boolean = false,
     /** The selected output is not connected; automatic headphone selection is used instead. */
     val outputFallback: Boolean = false,
+    /** A Bluetooth microphone is used through call mode, with its quality limits. */
+    val callMode: Boolean = false,
+    /** The selected Bluetooth microphone could not enter call mode; the phone microphone is used. */
+    val noCallMode: Boolean = false,
     val bluetooth: Boolean = false,
     val latencyMs: Int? = null,
     val sampleRate: Int? = null,
     val error: String? = null,
-)
+) {
+    /** Anything on the Setup screen the user should look at. */
+    val hasWarning: Boolean get() = running && (bluetooth || inputFallback || outputFallback || callMode || noCallMode)
+}
 
 /**
  * Process-wide shared state between the UI and [audio.AudioService].
@@ -62,10 +71,24 @@ object HearingAid {
     }
 
     fun setParams(params: DspParams) {
+        val gainChanged = params.gainDb != _params.value.gainDb
         _params.value = params
         chain?.params = params
         store.save(params)
+        if (gainChanged) gainListener?.invoke(params.gainDb)
     }
+
+    /** Changes the gain by [steps] × [GAIN_KEY_STEP_DB], clamped to the allowed range. */
+    fun stepGain(steps: Int) {
+        val p = _params.value
+        val gain = (p.gainDb + steps * GAIN_KEY_STEP_DB).coerceIn(DspParams.GAIN_MIN_DB, DspParams.GAIN_MAX_DB)
+        setParams(p.copy(gainDb = gain))
+    }
+
+    /** Called on the main thread when the gain changes; used by the volume-key session. */
+    internal var gainListener: ((Float) -> Unit)? = null
+
+    const val GAIN_KEY_STEP_DB = 2f
 
     fun setMicSource(source: MicSource) {
         _micSource.value = source

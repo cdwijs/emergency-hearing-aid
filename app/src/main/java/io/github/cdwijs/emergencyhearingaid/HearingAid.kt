@@ -1,0 +1,68 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package io.github.cdwijs.emergencyhearingaid
+
+import android.content.Context
+import io.github.cdwijs.emergencyhearingaid.audio.MicSource
+import io.github.cdwijs.emergencyhearingaid.dsp.DspChain
+import io.github.cdwijs.emergencyhearingaid.dsp.DspParams
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+/** State shown in the UI about the running engine. */
+data class EngineStatus(
+    val running: Boolean = false,
+    val outputName: String? = null,
+    val bluetooth: Boolean = false,
+    val latencyMs: Int? = null,
+    val sampleRate: Int? = null,
+    val error: String? = null,
+)
+
+/**
+ * Process-wide shared state between the UI and [audio.AudioService].
+ * The service and the activity always run in the same process.
+ */
+object HearingAid {
+    private lateinit var store: ParamStore
+
+    private val _params = MutableStateFlow(DspParams())
+    val params: StateFlow<DspParams> = _params.asStateFlow()
+
+    private val _micSource = MutableStateFlow(MicSource.UNPROCESSED)
+    val micSource: StateFlow<MicSource> = _micSource.asStateFlow()
+
+    private val _status = MutableStateFlow(EngineStatus())
+    val status: StateFlow<EngineStatus> = _status.asStateFlow()
+
+    /** The running chain, for live parameter updates and metering. Null when stopped. */
+    @Volatile
+    var chain: DspChain? = null
+        internal set
+
+    fun init(context: Context) {
+        if (::store.isInitialized) return
+        store = ParamStore(context.applicationContext)
+        _params.value = store.loadParams()
+        _micSource.value = store.loadMicSource()
+    }
+
+    fun setParams(params: DspParams) {
+        _params.value = params
+        chain?.params = params
+        store.save(params)
+    }
+
+    fun setMicSource(source: MicSource) {
+        _micSource.value = source
+        store.save(source)
+    }
+
+    internal fun setStatus(status: EngineStatus) {
+        _status.value = status
+    }
+
+    fun reportError(message: String) {
+        _status.value = EngineStatus(error = message)
+    }
+}

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="app_name">Emergency Hearing Aid</string>
+    <string name="tab_listen">Listen</string>
+    <string name="tab_filter">Filter</string>
+    <string name="tab_limiter">Limiter</string>
+    <string name="start">START</string>
+    <string name="stop">STOP</string>
+    <string name="gain">Gain</string>
+    <string name="gain_reduction">Gain reduction per band</string>
+    <string name="warning_bluetooth">⚠ Bluetooth adds ~200 ms delay</string>
+    <string name="disclaimer">Not a medical device. Output is always limited to the ceiling set under Limiter. Start with low gain.</string>
+    <string name="error_no_headphones">Connect headphones first. The phone speaker is never used, to avoid feedback.</string>
+    <string name="error_no_permission">Microphone permission is required.</string>
+    <string name="band_filter">Band filter</string>
+    <string name="response">Response (filter + gain)</string>
+    <string name="high_pass">High-pass (cut below)</string>
+    <string name="low_pass">Low-pass (cut above)</string>
+    <string name="filter_note">4th-order Butterworth (24 dB/octave) each.</string>
+    <string name="mic_source">Microphone source</string>
+    <string name="mic_unprocessed">Unprocessed</string>
+    <string name="mic_voice_recognition">Voice recog.</string>
+    <string name="mic_default">Default</string>
+    <string name="mic_note">Unprocessed skips the manufacturer\'s automatic gain and noise suppression when supported. Takes effect on next start.</string>
+    <string name="crossovers">Crossovers</string>
+    <string name="xo_1">Band 1 | 2</string>
+    <string name="xo_2">Band 2 | 3</string>
+    <string name="xo_3">Band 3 | 4</string>
+    <string name="threshold">Threshold</string>
+    <string name="attack">Attack</string>
+    <string name="release">Release</string>
+    <string name="ceiling">Output ceiling</string>
+    <string name="ceiling_note">Brick-wall limiter after the bands. Cannot be set above −1 dBFS.</string>
+    <string name="reset_defaults">Reset all to defaults</string>
+    <string name="notification_channel">Amplifier running</string>
+    <string name="notification_title">Amplifying microphone</string>
+    <string name="notification_text">Tap to adjust. Unplugging the headphones stops it.</string>
+</resources>

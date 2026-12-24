@@ -1,5 +1,13 @@
 # Emergency Hearing Aid
 
+> ⚠️ **WARNING: This code is untested and should not be used.**
+>
+> It has not been tested on any real device. Do not install it, do not rely on
+> it, and do not use it to amplify sound into your ears: untested audio software
+> can produce sudden loud output and damage your hearing.
+>
+> This is **not a medical device**.
+
 Android app that turns a phone and a pair of earbuds into a simple sound
 amplifier: microphone → band filter → amplifier → 4-band limiter → headphones.
 
